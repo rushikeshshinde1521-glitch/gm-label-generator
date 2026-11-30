@@ -1,0 +1,19 @@
+# GM Label Generator
+
+Builds a GMW 15862 shipping label (Data Matrix symbol + human-readable text) from a scanned or pasted GM label string.
+
+**Use it here:** https://rushikeshshinde1521-glitch.github.io/gm-label-generator/GM_Label_Generator.html
+
+## How it works
+
+1. **Scan the label** with the camera, or **paste** a scan string (Scandit, Keyence, or barcode-generator output).
+2. **Edit any field** — Part, VPPS, DUNS, Trace — and the Data Matrix rebuilds itself. Nothing is validated; what you type is what gets encoded.
+3. **Share / save as JPEG** or **print** the label.
+
+## Files
+
+- `GM_Label_Generator.html` — the whole app. The barcode engine (bwip-js, Data Matrix ECC200) is fenced in the first `<script>` block; the hand-written app code is in the second, commented for handover.
+- `vendor/` — the ZXing-C++ decode engine used for camera scanning on browsers without a built-in barcode detector (iPhones). Same files as GM Scan Pro.
+- `README_GM_Label_Generator.txt` — IT handover notes.
+
+No server, no build step, no internet needed after the page loads, no data leaves the device.
