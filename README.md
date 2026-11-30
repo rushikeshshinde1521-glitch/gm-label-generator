@@ -8,7 +8,7 @@ Builds a GMW 15862 shipping label (Data Matrix symbol + human-readable text) fro
 
 ## How it works
 
-1. **Scan the label** with the camera, or **paste** a scan string (Scandit, Keyence, or barcode-generator output).
+1. **Scan the label** with the camera, or **upload a photo** of it (decoded on the phone — the photo never leaves the device), or **paste** a scan string (Scandit, Keyence, or barcode-generator output).
 2. **Edit any field** — Part, VPPS, DUNS, Trace — and the Data Matrix rebuilds itself. Nothing is validated; what you type is what gets encoded.
 3. **Share / save as JPEG** or **print** the label.
 

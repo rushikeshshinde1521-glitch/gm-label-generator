@@ -80,7 +80,7 @@
 <body>
 <div class="wrap">
   <h1>GM Label Generator</h1>
-  <p class="hint">Scan the label with the camera, or paste a scan string from Scandit, Keyence, or a barcode data generator —
+  <p class="hint">Scan the label with the camera, upload a photo of it, or paste a scan string from Scandit, Keyence, or a barcode data generator —
      or just a new trace code. The label rebuilds itself automatically, and you can edit any field below before sharing or printing.</p>
   <textarea id="pasteBox" aria-label="Paste scan string"
      placeholder="[)&gt;&lt;RS&gt;06&lt;GS&gt;Y…&lt;GS&gt;P…&lt;GS&gt;12V…&lt;GS&gt;T…&lt;RS&gt;…&lt;RS&gt;&lt;EOT&gt;   or raw scanner output   or just a trace code"></textarea>
@@ -112,6 +112,8 @@
 
   <div class="btnrow">
     <button class="btn-primary" id="scanBtn" type="button">Scan label</button>
+    <button class="btn-primary" id="uploadBtn" type="button">Upload photo</button>
+    <input type="file" id="photoInput" accept="image/*" style="display:none">
     <button class="btn-primary" id="shareBtn" type="button" disabled>Share / save label as JPEG</button>
     <button class="btn-dark" id="printBtn" type="button" disabled>Print label</button>
     <button class="btn-dark" id="resetBtn" type="button" disabled>Reset</button>
@@ -238,13 +240,14 @@ FontLib.loadFont("OCR-B", 96, 100, "AAEAAAAPAIAAAwBwRkZUTXxHn14AADmUAAAAHEdERUYA
      - Separators: <RS> (0x1E) between assemblies, <GS> (0x1D) between
        fields inside one assembly, <EOT> (0x04) at the very end.
 
-   Architecture — six layers, each in its own section below:
+   Architecture — seven layers, each in its own section below:
      1. INPUT PARSING  — pasted scanner text  -> label data.
      2. LABEL MODEL    — the label's data + the payload builder.
      3. RENDERING      — label data -> Data Matrix canvas + printed text.
      4. EXPORT         — whole-label JPEG for sharing, and printing.
      5. EDITING        — change a field, the symbol rebuilds itself.
      6. SCANNING       — camera -> decoded scan string -> same as a paste.
+     7. PHOTO UPLOAD   — a photo of the label -> decoded, same as a paste.
      UI WIRING (bottom) connects the layers to the page.
    A change inside one layer should not require touching the others.
 
@@ -832,9 +835,20 @@ function acceptScan(text) {
   renderApp(label);
 }
 
+// One WASM decode attempt on image data. Returns the text or ''.
+function wasmDecodeImageData(imageData) {
+  if (typeof ZXingWASM === 'undefined' || !ZXingWASM.readBarcodes) return Promise.resolve('');
+  return ZXingWASM.readBarcodes(imageData, {
+    formats: CONFIG.scan.wasmFormats,
+    tryHarder: true, tryRotate: true, maxNumberOfSymbols: 1
+  }).then(function (results) {
+    if (results && results.length > 0 && results[0].text) return results[0].text;
+    return '';
+  }).catch(function () { return ''; });
+}
+
 // One WASM decode attempt on a video frame. Returns the text or ''.
 function wasmDecodeFrame(video) {
-  if (typeof ZXingWASM === 'undefined' || !ZXingWASM.readBarcodes) return Promise.resolve('');
   if (!scanCanvas) scanCanvas = document.createElement('canvas');
   var width = video.videoWidth, height = video.videoHeight;
   if (!width || !height) return Promise.resolve('');
@@ -844,13 +858,7 @@ function wasmDecodeFrame(video) {
   var imageData;
   try { imageData = ctx.getImageData(0, 0, width, height); }
   catch (error) { return Promise.resolve(''); }
-  return ZXingWASM.readBarcodes(imageData, {
-    formats: CONFIG.scan.wasmFormats,
-    tryHarder: true, tryRotate: true, maxNumberOfSymbols: 1
-  }).then(function (results) {
-    if (results && results.length > 0 && results[0].text) return results[0].text;
-    return '';
-  }).catch(function () { return ''; });
+  return wasmDecodeImageData(imageData);
 }
 
 // Chained decode loop: a new frame is tried only after the previous
@@ -919,6 +927,165 @@ function startScan() {
 }
 
 
+/* ============================================================================
+   LAYER 7 — PHOTO UPLOAD
+   A photo of a paper label, decoded on the device — the photo never
+   leaves the phone. Same two engines as live scanning (built-in
+   BarcodeDetector first, vendored ZXing WASM second), but a photo gets
+   several attempts: the code usually sits on the left of a GM label, so
+   left crops run first, then the full frame, then a center crop, then
+   high-contrast versions for glare and shadows. Paper labels only —
+   dot-peen metal marks belong to GM Scan Pro, not this tool.
+   A decoded photo flows through acceptScan(), exactly like a live scan.
+   ========================================================================== */
+
+// The photo attempts, in order. Widths cap the work: a 12MP phone photo
+// downscaled still resolves every module, and each attempt runs several
+// times faster than full-res.
+var PHOTO_TASKS = [
+  { width: 1200, region: 'left',   contrast: false },
+  { width: 800,  region: 'left',   contrast: false },
+  { width: 1600, region: 'full',   contrast: false },
+  { width: 1100, region: 'full',   contrast: false },
+  { width: 800,  region: 'full',   contrast: false },
+  { width: 1100, region: 'center', contrast: false },
+  { width: 750,  region: 'center', contrast: false },
+  { width: 1000, region: 'left',   contrast: true },
+  { width: 750,  region: 'left',   contrast: true },
+  { width: 1000, region: 'full',   contrast: true },
+  { width: 750,  region: 'full',   contrast: true },
+];
+
+// The crop a region means, as a fraction of the photo.
+function photoCrop(img, region) {
+  var crop = { x: 0, y: 0, w: img.width, h: img.height };
+  if (region === 'left') {
+    crop.w = Math.round(img.width * 0.62);
+    crop.h = Math.round(img.height * 0.8);
+    crop.y = Math.round(img.height * 0.1);
+  } else if (region === 'center') {
+    crop.w = Math.round(img.width * 0.65);
+    crop.h = Math.round(img.height * 0.65);
+    crop.x = Math.round((img.width - crop.w) / 2);
+    crop.y = Math.round((img.height - crop.h) / 2);
+  }
+  return crop;
+}
+
+// One photo attempt: crop, scale, optionally threshold to black/white,
+// then decode. Returns the text or ''.
+function photoAttempt(img, task) {
+  var crop = photoCrop(img, task.region);
+  var scale = Math.min(1, task.width / img.width);
+  var canvas = document.createElement('canvas');
+  canvas.width = Math.max(100, Math.round(crop.w * scale));
+  canvas.height = Math.max(100, Math.round(crop.h * scale));
+  var ctx = canvas.getContext('2d');
+  ctx.drawImage(img, crop.x, crop.y, crop.w, crop.h, 0, 0, canvas.width, canvas.height);
+  if (task.contrast) {
+    try {
+      var imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      var d = imageData.data;
+      for (var i = 0; i < d.length; i += 4) {
+        var gray = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+        var v = gray > 128 ? 255 : 0;
+        d[i] = v; d[i + 1] = v; d[i + 2] = v;
+      }
+      ctx.putImageData(imageData, 0, 0);
+    } catch (error) { return Promise.resolve(''); }
+  }
+  var data;
+  try { data = ctx.getImageData(0, 0, canvas.width, canvas.height); }
+  catch (error) { return Promise.resolve(''); }
+  return wasmDecodeImageData(data);
+}
+
+// Decode a loaded label photo. Tries the built-in detector on a
+// downscaled full frame first, then the WASM attempts in order.
+// Returns the decoded text, or '' when nothing could be read.
+function decodePhotoImage(img) {
+  var maxW = 1600;
+  var scale = Math.min(1, maxW / img.width);
+  var canvas = document.createElement('canvas');
+  canvas.width = Math.max(100, Math.round(img.width * scale));
+  canvas.height = Math.max(100, Math.round(img.height * scale));
+  var ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+  var first = Promise.resolve('');
+  if ('BarcodeDetector' in window) {
+    if (!scanDetector) {
+      try { scanDetector = new BarcodeDetector({ formats: CONFIG.scan.formats }); }
+      catch (error) { scanDetector = null; }
+    }
+    if (scanDetector) {
+      first = scanDetector.detect(canvas).then(function (barcodes) {
+        if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) return barcodes[0].rawValue;
+        return '';
+      }).catch(function () { return ''; });
+    }
+  }
+  return first.then(function (text) {
+    if (text) return text;
+    var i = 0;
+    var seen = {};
+    var next = function () {
+      if (i >= PHOTO_TASKS.length) return Promise.resolve('');
+      var task = PHOTO_TASKS[i++];
+      // A task wider than the photo runs at scale 1 (never upscaled), so
+      // two tasks for the same region at widths above the photo's width
+      // are the same attempt — run it once, but never skip a region
+      // outright: on a small or tightly cropped photo the full-frame
+      // attempt is the one that reads the code.
+      var key = task.region + '|' + task.contrast + '|' +
+                Math.min(task.width, img.width);
+      if (seen[key]) return next();
+      seen[key] = true;
+      return photoAttempt(img, task).then(function (found) {
+        return found ? found : next();
+      });
+    };
+    return next();
+  });
+}
+
+function handlePhotoFile(file) {
+  if (!file) return;
+  var uploadBtn = document.getElementById('uploadBtn');
+  uploadBtn.disabled = true;
+  uploadBtn.textContent = 'Reading photo…';
+  document.getElementById('errLine').textContent = '';
+  var reader = new FileReader();
+  reader.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      decodePhotoImage(img).then(function (text) {
+        uploadBtn.disabled = false;
+        uploadBtn.textContent = 'Upload photo';
+        document.getElementById('photoInput').value = '';
+        if (text) { acceptScan(text); return; }
+        document.getElementById('errLine').textContent =
+          "Couldn't read the code from this photo — try a closer, well-lit, straight-on photo, or paste the string instead.";
+      });
+    };
+    img.onerror = function () {
+      uploadBtn.disabled = false;
+      uploadBtn.textContent = 'Upload photo';
+      document.getElementById('photoInput').value = '';
+      document.getElementById('errLine').textContent = "Couldn't open that photo — try another one, or paste the string instead.";
+    };
+    img.src = reader.result;
+  };
+  reader.onerror = function () {
+    uploadBtn.disabled = false;
+    uploadBtn.textContent = 'Upload photo';
+    document.getElementById('photoInput').value = '';
+    document.getElementById('errLine').textContent = "Couldn't open that photo — try another one, or paste the string instead.";
+  };
+  reader.readAsDataURL(file);
+}
+
+
 // Clear everything back to the empty state: the paste box, the edit
 // inputs, and the label itself. Stops an active scan too.
 function resetLabel() {
@@ -960,6 +1127,8 @@ EDIT_FIELDS.forEach(function (key) {
 
 document.getElementById('scanBtn').addEventListener('click', function () { startScan(); });
 document.getElementById('stopScanBtn').addEventListener('click', function () { stopScan(); });
+document.getElementById('uploadBtn').addEventListener('click', function () { document.getElementById('photoInput').click(); });
+document.getElementById('photoInput').addEventListener('change', function (event) { handlePhotoFile(event.target.files[0]); });
 document.getElementById('resetBtn').addEventListener('click', function () { resetLabel(); });
 document.getElementById('shareBtn').addEventListener('click', function () { shareLabel(label); });
 document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
