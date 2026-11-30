@@ -51,6 +51,16 @@
              font-size:14px; border:1px solid #c9d2dd; border-radius:8px; }
   .fieldgrid input:focus { outline:2px solid #0b5fff; border-color:#0b5fff; }
   @media (max-width:480px) { .fieldgrid { grid-template-columns:1fr; } }
+  /* Phones (portrait): stack the symbol above the printed text instead of
+     side by side — the row is ~500px wide and gets cut off on a ~360px
+     phone screen. Smaller text keeps the 16-character trace on one line. */
+  @media (max-width: 600px) {
+    body { padding: 12px; }
+    .gmlabel { flex-direction: column; gap: 16px; }
+    .gmlabel canvas { width: 180px; height: 180px; }
+    .human { font-size: 22px; text-align: center; }
+    .sheet { padding: 20px 12px; }
+  }
   @media print {
     body { background:#fff; padding:0; }
     .wrap > *:not(.sheet) { display:none !important; }
