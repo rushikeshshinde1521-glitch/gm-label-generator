@@ -55,9 +55,12 @@ HOW TO USE
      component assemblies stay as scanned.
   4. Pasting just a trace code updates the finish-good trace and keeps
      everything else.
-  5. "Share / save label as JPEG" opens the phone share sheet (text,
+  5. "Reset" clears everything — the pasted/scanned string, the edited
+     fields, and the label — back to the empty state, ready for the
+     next part.
+  6. "Share / save label as JPEG" opens the phone share sheet (text,
      email, WhatsApp…) or downloads gm-label.jpg on a PC.
-  6. "Print label" prints the label at ~3.4 x 1.5 in.
+  7. "Print label" prints the label at ~3.4 x 1.5 in.
 
 STANDARDS
   ISO/IEC 15434 envelope: payload starts with "[)><RS>06", ends

@@ -96,6 +96,7 @@
     <button class="btn-primary" id="scanBtn" type="button">Scan label</button>
     <button class="btn-primary" id="shareBtn" type="button" disabled>Share / save label as JPEG</button>
     <button class="btn-dark" id="printBtn" type="button" disabled>Print label</button>
+    <button class="btn-dark" id="resetBtn" type="button" disabled>Reset</button>
   </div>
 
   <div class="scanpanel" id="scanPanel" style="display:none">
@@ -606,6 +607,7 @@ function renderApp(appLabel) {
   document.getElementById('editPanel').style.display = hasLabel ? 'block' : 'none';
   document.getElementById('shareBtn').disabled = !hasLabel;
   document.getElementById('printBtn').disabled = !hasLabel;
+  document.getElementById('resetBtn').disabled = !hasLabel;
   if (!hasLabel) return;
 
   var errorLine = document.getElementById('errLine');
@@ -897,6 +899,20 @@ function startScan() {
 }
 
 
+// Clear everything back to the empty state: the paste box, the edit
+// inputs, and the label itself. Stops an active scan too.
+function resetLabel() {
+  stopScan();
+  document.getElementById('pasteBox').value = '';
+  document.getElementById('errLine').textContent = '';
+  EDIT_FIELDS.forEach(function (key) {
+    document.getElementById(editInputId(key)).value = '';
+  });
+  label.assemblies = [];
+  renderApp(label);
+}
+
+
 /* ============================================================================
    UI WIRING — connects the page to the layers above.
    ========================================================================== */
@@ -924,6 +940,7 @@ EDIT_FIELDS.forEach(function (key) {
 
 document.getElementById('scanBtn').addEventListener('click', function () { startScan(); });
 document.getElementById('stopScanBtn').addEventListener('click', function () { stopScan(); });
+document.getElementById('resetBtn').addEventListener('click', function () { resetLabel(); });
 document.getElementById('shareBtn').addEventListener('click', function () { shareLabel(label); });
 document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
 
