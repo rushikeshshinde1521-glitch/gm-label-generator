@@ -4,6 +4,8 @@ Builds a GMW 15862 shipping label (Data Matrix symbol + human-readable text) fro
 
 **Use it here:** https://rushikeshshinde1521-glitch.github.io/gm-label-generator/GM_Label_Generator.html
 
+**Put it on your phone's home screen:** see [ADD_TO_HOME_SCREEN.md](ADD_TO_HOME_SCREEN.md) (Android + iPhone steps).
+
 ## How it works
 
 1. **Scan the label** with the camera, or **paste** a scan string (Scandit, Keyence, or barcode-generator output).
