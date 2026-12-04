@@ -36,12 +36,30 @@ on dark blue).
 
 ## What it does
 
+The tool has two modes at the top: **GM Label** and **Dot Pin**.
+
+GM Label mode:
+
 - **Scan label** — point the camera at the Data Matrix on the part's
-  label. The data loads in with no checks.
-- **Edit** Part, VPPS, DUNS, or Trace — the Data Matrix rebuilds itself
-  as you type.
+  label. The data loads in with no checks. **Upload photo** and pasting
+  a scan string work the same way.
+- **Enter FA + SA manually** — type the Final Assembly and Sub-Assembly
+  VPPS, part number, DUNS and trace to generate a label without
+  scanning. The label appears once the FA fields are complete; an SA
+  joins once all four of its fields are filled. **Add SA** adds more
+  sub-assemblies.
 - **Reset** — clears everything back to empty, ready for the next part.
 - **Share / save label as JPEG** or **Print label**.
+
+Dot Pin mode (SA dot-peen code):
+
+- **Type** VPPS, part number, DUNS and trace — the dot pin code
+  rebuilds itself as you type.
+- **Dots / Metal look / Square** — three ways to draw the code.
+- **Trace +1** — next part's trace in one tap. **Load SA from label**
+  pulls the SA out of the current GM label.
+- **Share / save PNG**, **Download code only**, **Copy payload**, or
+  **Print code**. Scan it in GM Scan Pro with FA = 0, SA = 1.
 
 ## If something goes wrong
 

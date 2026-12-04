@@ -23,6 +23,10 @@
              font-size:13px; padding:10px 12px; border:1px solid #c9d2dd; border-radius:10px; }
   textarea:focus { outline:2px solid #0b5fff; border-color:#0b5fff; }
   .err { color:#b00020; font-size:13px; min-height:20px; margin:4px 0 0; font-weight:600; }
+  .modetabs { display:flex; gap:8px; margin:12px 0 14px; }
+  .modetabs button { flex:1; padding:13px 10px; font-size:16px; background:#fff; color:#1c2733;
+                     border:2px solid #c9d2dd; }
+  .modetabs button.active { border-color:#0b5fff; background:#e3eeff; color:#0b4fd0; }
   .sheet { background:#fff; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,.10);
            padding:26px 18px; margin:10px 0 14px; display:flex; justify-content:center; min-height:252px;
            align-items:center; }
@@ -37,20 +41,48 @@
   button:disabled { opacity:.4; cursor:default; }
   .btn-primary { background:#0b5fff; color:#fff; }
   .btn-dark { background:#1c2733; color:#fff; }
+  .btn-small { padding:9px 14px; font-size:13px; }
   .scanpanel { background:#fff; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,.10);
            padding:14px; margin:10px 0 14px; }
   .scanpanel video { width:100%; border-radius:8px; background:#000; display:block; }
   .scanstatus { color:#5b6b7d; font-size:13px; margin:10px 0; min-height:18px; }
-  .editpanel { background:#fff; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,.10);
+  .panel { background:#fff; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,.10);
            padding:16px 18px; margin:0 0 14px; }
-  .editpanel h2 { font-size:15px; margin:0 0 4px; }
-  .editpanel .hint { margin-bottom:12px; }
+  .panel h2 { font-size:15px; margin:0 0 4px; }
+  .panel .hint { margin-bottom:12px; }
+  .assemblybox { border:1px solid #dbe2ec; border-radius:10px; padding:12px 14px; margin:0 0 12px; }
+  .assemblyhead { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .assemblyhead span { font-size:13px; font-weight:800; letter-spacing:.03em; }
+  .assemblyhead button { padding:6px 10px; font-size:12px; background:#eef1f5; color:#b00020; }
   .fieldgrid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .fieldgrid label { display:block; font-size:12px; font-weight:700; color:#5b6b7d; }
   .fieldgrid input { width:100%; margin-top:4px; padding:9px 10px; font-family:ui-monospace,Menlo,Consolas,monospace;
              font-size:14px; border:1px solid #c9d2dd; border-radius:8px; }
   .fieldgrid input:focus { outline:2px solid #0b5fff; border-color:#0b5fff; }
+  .fieldstatus { display:block; font-size:11px; font-weight:600; margin-top:3px; min-height:14px; }
+  .fieldstatus.ok { color:#1e7e34; }
+  .fieldstatus.bad { color:#b26a00; }
+  .manualstatus { font-size:13px; font-weight:700; margin-top:4px; min-height:18px; }
+  .manualstatus.ok { color:#1e7e34; }
+  .manualstatus.bad { color:#b26a00; }
   @media (max-width:480px) { .fieldgrid { grid-template-columns:1fr; } }
+  /* Dot Pin mode */
+  .dotsheet { background:#fff; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,.10);
+           padding:22px 18px; margin:0 0 14px; text-align:center; }
+  .satag { display:inline-block; background:#1c2733; color:#fff; font-size:12px; font-weight:800;
+           letter-spacing:.06em; padding:4px 12px; border-radius:20px; margin-bottom:14px; }
+  #dotCanvas { width:min(300px,78vw); height:auto; display:block; margin:0 auto; }
+  .dothuman { font-family:'Courier New',Courier,monospace; font-weight:700; font-size:24px;
+           line-height:1.6; color:#111; margin-top:14px; }
+  .styletoggle { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:16px; }
+  .styletoggle button { padding:9px 14px; font-size:13px; background:#eef1f5; color:#1c2733;
+                        border:2px solid #c9d2dd; }
+  .styletoggle button.active { border-color:#0b5fff; background:#e3eeff; color:#0b4fd0; }
+  .payloadbox { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; background:#f6f8fb;
+                border:1px solid #dbe2ec; border-radius:10px; padding:10px 12px; word-break:break-all; }
+  .overall { font-size:13px; font-weight:700; margin-top:10px; min-height:18px; }
+  .overall.ok { color:#1e7e34; }
+  .overall.bad { color:#b26a00; }
   /* Phones (portrait): stack the symbol above the printed text instead of
      side by side — the row is ~500px wide and gets cut off on a ~360px
      phone screen. Smaller text keeps the 16-character trace on one line. */
@@ -60,74 +92,150 @@
     .gmlabel canvas { width: 180px; height: 180px; }
     .human { font-size: 22px; text-align: center; }
     .sheet { padding: 20px 12px; }
+    .dothuman { font-size: 20px; }
+    .dotsheet { padding: 18px 12px; }
   }
   @media print {
     body { background:#fff; padding:0; }
-    .wrap > *:not(.sheet) { display:none !important; }
-    .sheet { box-shadow:none; border-radius:0; padding:0; margin:0; }
+    .wrap > *:not(section) { display:none !important; }
+    section > *:not(.sheet):not(.dotsheet) { display:none !important; }
+    .sheet, .dotsheet { box-shadow:none; border-radius:0; padding:0; margin:0; }
+    .styletoggle { display:none !important; }
     .gmlabel { gap:.25in; }
     .gmlabel canvas { width:1.15in; height:1.15in; }
     .human { font-size:17pt; line-height:1.6; }
+    #dotCanvas { width:2.2in; }
+    .dothuman { font-size:16pt; line-height:1.6; }
   }
 </style>
 <!-- The camera scanner's decode engine (ZXing-C++, vendored, same files as
      GM Scan Pro). Only needed for scanning on browsers without a built-in
      BarcodeDetector (iPhones). If these files are missing the page still
-     works: paste always works, and scanning works wherever the browser
-     has a built-in detector. -->
+     works: typing and pasting always work, and scanning works wherever
+     the browser has a built-in detector. -->
 <script src="vendor/zxing_reader.js"></script>
 </head>
-<body>
+<body data-mode="label">
 <div class="wrap">
   <h1>GM Label Generator</h1>
-  <p class="hint">Scan the label with the camera, upload a photo of it, or paste a scan string from Scandit, Keyence, or a barcode data generator —
-     or just a new trace code. The label rebuilds itself automatically, and you can edit any field below before sharing or printing.</p>
-  <textarea id="pasteBox" aria-label="Paste scan string"
-     placeholder="[)&gt;&lt;RS&gt;06&lt;GS&gt;Y…&lt;GS&gt;P…&lt;GS&gt;12V…&lt;GS&gt;T…&lt;RS&gt;…&lt;RS&gt;&lt;EOT&gt;   or raw scanner output   or just a trace code"></textarea>
-  <div class="err" id="errLine"></div>
+  <p class="hint" id="modeHint">Build a GM shipping label: scan or paste a label string, or enter the FA and SA data manually below. Switch to Dot Pin for an SA dot-peen code.</p>
 
-  <div class="sheet">
-    <div class="empty-note" id="emptyNote">No label yet — paste a scan string above and the label will appear here.</div>
-    <div class="gmlabel" id="labelCard" style="display:none">
-      <canvas id="dmCanvas" width="380" height="380"></canvas>
-      <div class="human">
-        <div id="hrPart"></div>
-        <div id="hrVpps"></div>
-        <div id="hrDuns"></div>
-        <div id="hrTrace"></div>
+  <div class="modetabs" role="group" aria-label="Tool mode">
+    <button type="button" id="tabLabel" class="active">GM Label</button>
+    <button type="button" id="tabDotpin">Dot Pin</button>
+  </div>
+
+  <section id="labelMode">
+    <textarea id="pasteBox" aria-label="Paste scan string"
+       placeholder="[)&gt;&lt;RS&gt;06&lt;GS&gt;Y…&lt;GS&gt;P…&lt;GS&gt;12V…&lt;GS&gt;T…&lt;RS&gt;…&lt;RS&gt;&lt;EOT&gt;   or raw scanner output   or just a trace code"></textarea>
+    <div class="err" id="errLine"></div>
+
+    <div class="sheet" id="labelSheet">
+      <div class="empty-note" id="emptyNote">No label yet — scan, paste a scan string, or complete the FA fields below and the label will appear here.</div>
+      <div class="gmlabel" id="labelCard" style="display:none">
+        <canvas id="dmCanvas" width="380" height="380"></canvas>
+        <div class="human">
+          <div id="hrPart"></div>
+          <div id="hrVpps"></div>
+          <div id="hrDuns"></div>
+          <div id="hrTrace"></div>
+        </div>
       </div>
     </div>
-  </div>
 
-  <div class="editpanel" id="editPanel" style="display:none">
-    <h2>Edit the label data</h2>
-    <p class="hint">Change any field and the Data Matrix rebuilds itself. No checks are run on what you type — what you enter is what gets encoded. Edits apply to the finish-good assembly (the printed one); component assemblies stay as scanned.</p>
-    <div class="fieldgrid">
-      <label>Part number<input id="editPart" type="text" inputmode="numeric" autocomplete="off"></label>
-      <label>VPPS<input id="editVpps" type="text" autocomplete="off"></label>
-      <label>DUNS<input id="editDuns" type="text" inputmode="numeric" autocomplete="off"></label>
-      <label>Trace code<input id="editTrace" type="text" autocomplete="off"></label>
+    <div class="panel" id="manualPanel">
+      <h2>Enter FA + SA manually</h2>
+      <p class="hint">Type the Final Assembly and Sub-Assembly data to generate a label without scanning. Scanning or pasting above fills these fields too, and editing them rebuilds the label. Identifiers (Y, P, 12V, T) are added for you. Length checks only warn — what you type is what gets encoded. An SA joins the label once all four of its fields are filled.</p>
+      <div id="manualAssemblies"></div>
+      <div class="btnrow">
+        <button class="btn-dark btn-small" id="addSaBtn" type="button">Add SA</button>
+      </div>
+      <div class="manualstatus" id="manualStatus"></div>
     </div>
-  </div>
 
-  <div class="btnrow">
-    <button class="btn-primary" id="scanBtn" type="button">Scan label</button>
-    <button class="btn-primary" id="uploadBtn" type="button">Upload photo</button>
-    <input type="file" id="photoInput" accept="image/*" style="display:none">
-    <button class="btn-primary" id="shareBtn" type="button" disabled>Share / save label as JPEG</button>
-    <button class="btn-dark" id="printBtn" type="button" disabled>Print label</button>
-    <button class="btn-dark" id="resetBtn" type="button" disabled>Reset</button>
-  </div>
+    <div class="btnrow">
+      <button class="btn-primary" id="scanBtn" type="button">Scan label</button>
+      <button class="btn-primary" id="uploadBtn" type="button">Upload photo</button>
+      <input type="file" id="photoInput" accept="image/*" style="display:none">
+      <button class="btn-primary" id="shareBtn" type="button" disabled>Share / save label as JPEG</button>
+      <button class="btn-dark" id="printBtn" type="button" disabled>Print label</button>
+      <button class="btn-dark" id="resetBtn" type="button" disabled>Reset</button>
+    </div>
+  </section>
+
+  <section id="dotpinMode" style="display:none">
+    <div class="panel">
+      <h2>SA data</h2>
+      <p class="hint">Sub-assembly dot-peen code. Identifiers are added for you: VPPS gets “Y”, part gets “P”, DUNS gets “12V”, trace gets “T”. Length checks only warn — what you type is what gets encoded.</p>
+      <div class="fieldgrid">
+        <label>VPPS<input id="dotVpps" type="text" autocomplete="off"><span class="fieldstatus" id="dotStatusVpps"></span></label>
+        <label>Part number (PN)<input id="dotPart" type="text" inputmode="numeric" autocomplete="off"><span class="fieldstatus" id="dotStatusPart"></span></label>
+        <label>DUNS<input id="dotDuns" type="text" inputmode="numeric" autocomplete="off"><span class="fieldstatus" id="dotStatusDuns"></span></label>
+        <label>Trace code<input id="dotTrace" type="text" autocomplete="off"><span class="fieldstatus" id="dotStatusTrace"></span></label>
+      </div>
+      <div class="btnrow" style="margin-top:12px">
+        <button class="btn-dark btn-small" id="dotTraceNextBtn" type="button">Trace +1</button>
+        <button class="btn-dark btn-small" id="dotLoadSaBtn" type="button">Load SA from label</button>
+        <button class="btn-dark btn-small" id="dotResetBtn" type="button">Reset to example</button>
+      </div>
+    </div>
+
+    <div class="dotsheet" id="dotSheet">
+      <div><span class="satag">SA · SUB ASSEMBLY · DOT PIN</span></div>
+      <div class="empty-note" id="dotEmptyNote" style="display:none">Enter all four fields above and the dot pin code will appear here.</div>
+      <div id="dotCodeCard">
+        <canvas id="dotCanvas" width="616" height="616"></canvas>
+        <div class="dothuman">
+          <div id="dotHrPart"></div>
+          <div id="dotHrVpps"></div>
+          <div id="dotHrDuns"></div>
+          <div id="dotHrTrace"></div>
+        </div>
+      </div>
+      <div class="styletoggle" role="group" aria-label="Code style">
+        <button type="button" id="styleDots" class="active">Dots</button>
+        <button type="button" id="styleMetal">Metal look</button>
+        <button type="button" id="styleSquare">Square</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Encoded data</h2>
+      <div class="payloadbox" id="dotPayloadText"></div>
+      <div class="overall" id="dotOverallStatus"></div>
+      <div class="btnrow" style="margin-top:12px">
+        <button class="btn-dark btn-small" id="dotCopyBtn" type="button">Copy payload</button>
+      </div>
+      <div class="err" id="dotErrLine"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Load from an existing code</h2>
+      <p class="hint">Scan a dot pin or a label, upload a photo, or paste a scan string — the SA fields above fill in. Pasting just a trace code updates only the trace.</p>
+      <textarea id="dotPasteBox" aria-label="Paste dot pin scan string"
+         placeholder="Y9310100000000JP1281705712V606038362TA126318000000067   or a full label string   or just a trace code"></textarea>
+      <div class="btnrow" style="margin-top:12px">
+        <button class="btn-primary" id="dotScanBtn" type="button">Scan code</button>
+        <button class="btn-primary" id="dotUploadBtn" type="button">Upload photo</button>
+      </div>
+    </div>
+
+    <div class="btnrow">
+      <button class="btn-primary" id="dotShareBtn" type="button">Share / save PNG</button>
+      <button class="btn-primary" id="dotCodeOnlyBtn" type="button">Download code only</button>
+      <button class="btn-dark" id="dotPrintBtn" type="button">Print code</button>
+    </div>
+  </section>
 
   <div class="scanpanel" id="scanPanel" style="display:none">
     <video id="scanVideo" autoplay playsinline muted></video>
-    <div class="scanstatus" id="scanStatus">Point the camera at the Data Matrix on the label.</div>
+    <div class="scanstatus" id="scanStatus">Point the camera at the Data Matrix.</div>
     <div class="btnrow">
       <button class="btn-dark" id="stopScanBtn" type="button">Stop scanning</button>
     </div>
   </div>
 
-  <p class="hint" style="text-align:center;">Add to Home Screen: Android — Chrome menu → Add to Home screen · iPhone — Share → Add to Home Screen.</p>
+  <p class="hint" style="text-align:center; margin-top:14px">GM Label Generator v2.0 · Label + Dot Pin · Add to Home Screen: Android — Chrome menu → Add to Home screen · iPhone — Share → Add to Home Screen.</p>
 </div>
 
 <script>
@@ -217,13 +325,18 @@ FontLib.loadFont("OCR-B", 96, 100, "AAEAAAAPAIAAAwBwRkZUTXxHn14AADmUAAAAHEdERUYA
 'use strict';
 
 /* ============================================================================
-   GM LABEL GENERATOR — application code (human-readable, written for handover)
+   GM LABEL GENERATOR v2.0 — application code (human-readable, for handover)
    ----------------------------------------------------------------------------
    What this file is:
-     A single self-contained offline HTML file. Double-click it (or open it
-     in any browser) and it runs — no server, no build step, no internet
-     needed. One file is everything: share this file alone (e.g. to the
-     shopfloor) and it works.
+     A single self-contained offline HTML file with two modes:
+       - GM LABEL: builds a GM shipping label (Data Matrix symbol +
+         human-readable text) from a scanned/pasted label string, or
+         from FA + SA data typed in manually.
+       - DOT PIN: builds an SA dot-peen code (round-dot Data Matrix)
+         from typed VPPS, part, DUNS and trace.
+     Double-click it (or open it in any browser) and it runs — no
+     server, no build step, no internet needed. One file is everything:
+     share this file alone (e.g. to the shopfloor) and it works.
 
    The two <script> blocks in this file:
      1. The FIRST block (above) is the third-party barcode library.
@@ -233,30 +346,37 @@ FontLib.loadFont("OCR-B", 96, 100, "AAEAAAAPAIAAAwBwRkZUTXxHn14AADmUAAAAHEdERUYA
    Handover notes for IT are in README_GM_Label_Generator.txt.
 
    Standards implemented:
-     - ISO/IEC 15434 envelope: every payload starts with "[)><RS>06" and
-       ends with "<RS><EOT>".
-     - GMW 15862 field order inside each assembly: VPPS, Part, DUNS, Trace.
-     - Data identifiers: VPPS="Y", Part="P", DUNS="12V", Trace="T".
-     - Separators: <RS> (0x1E) between assemblies, <GS> (0x1D) between
-       fields inside one assembly, <EOT> (0x04) at the very end.
+     - Label mode: ISO/IEC 15434 envelope — every payload starts with
+       "[)><RS>06" and ends with "<RS><EOT>".
+     - Dot Pin mode: one SA assembly as one continuous string
+       "Y…P…12V…T…" — no envelope, no separators (that is what a
+       dot-peen mark on metal carries).
+     - GMW 15862 field order inside each assembly: VPPS, Part, DUNS,
+       Trace. Data identifiers: VPPS="Y", Part="P", DUNS="12V",
+       Trace="T". Field lengths: VPPS 14, Part 8, DUNS 9, Trace 16.
+     - Label separators: <RS> (0x1E) between assemblies, <GS> (0x1D)
+       between fields inside one assembly, <EOT> (0x04) at the end.
 
-   Architecture — seven layers, each in its own section below:
-     1. INPUT PARSING  — pasted scanner text  -> label data.
+   Architecture — layers, each in its own section below:
+     1. INPUT PARSING  — pasted scanner text -> label / SA data.
      2. LABEL MODEL    — the label's data + the payload builder.
-     3. RENDERING      — label data -> Data Matrix canvas + printed text.
-     4. EXPORT         — whole-label JPEG for sharing, and printing.
-     5. EDITING        — change a field, the symbol rebuilds itself.
-     6. SCANNING       — camera -> decoded scan string -> same as a paste.
-     7. PHOTO UPLOAD   — a photo of the label -> decoded, same as a paste.
-     UI WIRING (bottom) connects the layers to the page.
+     3. MANUAL ENTRY   — FA + SA forms that generate the label.
+     4. RENDERING      — label data -> Data Matrix canvas + text.
+     5. EXPORT         — whole-label JPEG for sharing, and printing.
+     6. DOT PIN        — SA data -> dot Data Matrix + PNG export.
+     7. SCANNING       — camera -> decoded string -> same as a paste.
+     8. PHOTO UPLOAD   — a photo of a code -> decoded, same as a paste.
+     UI WIRING (bottom) connects the layers to the page and switches
+     between the two modes.
    A change inside one layer should not require touching the others.
 
    Where to change common things:
      - New scanner's spelling of control characters -> normalizeControlCharacters
      - New field or different field order        -> CONFIG.fieldsInOrder
      - Different printed text block              -> CONFIG.printedLines
-     - Label / JPEG sizes                        -> CONFIG.jpeg
-     - Field lengths for separator-less recovery -> CONFIG.strippedFieldLengths
+     - Field lengths / manual-entry checks       -> CONFIG.fieldRules
+     - Dot size, quiet zone, style colours       -> CONFIG.dotpin
+     - Label / JPEG / PNG sizes                  -> CONFIG.jpeg, CONFIG.dotpin.png
    ========================================================================== */
 
 
@@ -265,7 +385,9 @@ FontLib.loadFont("OCR-B", 96, 100, "AAEAAAAPAIAAAwBwRkZUTXxHn14AADmUAAAAHEdERUYA
    ------------------------------------------------------------------------- */
 var CONFIG = {
 
-  // ISO/IEC 15434 envelope framing the whole payload.
+  version: '2.0',
+
+  // ISO/IEC 15434 envelope framing the label payload.
   envelopeHeader: '[)>',   // every GM label payload starts with this
   formatHeader: '06',       // "06" = the GS1-style field format that follows
 
@@ -292,6 +414,51 @@ var CONFIG = {
   // Counts exclude the data identifier itself. If GM ever changes a field's
   // length, update the numbers here.
   strippedFieldLengths: { vpps: 14, part: 8, duns: 9, trace: 16 },
+
+  // What a correct field body looks like. Used for the manual-entry and
+  // Dot Pin length checks. The checks only warn; they never block
+  // encoding (what is typed is what gets encoded).
+  fieldRules: {
+    vpps:  { length: 14, pattern: /^[0-9]{13}[A-Z]$/, needs: '13 digits + 1 letter' },
+    part:  { length: 8,  pattern: /^[0-9]{8}$/,        needs: '8 digits' },
+    duns:  { length: 9,  pattern: /^[0-9]{9}$/,        needs: '9 digits' },
+    trace: { length: 16, pattern: /^[A-Z0-9]{16}$/,    needs: '16 letters/digits' },
+  },
+
+  // Manual FA + SA entry: how many SA sections the form allows.
+  maxSaSections: 8,
+
+  // The SA example the manual SA section and Dot Pin mode open with.
+  saExample: { vpps: '9310100000000J', part: '12817057',
+               duns: '606038362',     trace: 'A126318000000067' },
+
+  // Dot Pin mode.
+  dotpin: {
+    // Symbol drawing. The barcode library gives the module grid; the
+    // Dot Pin layer draws each dark module as a dot (or a square).
+    symbol: {
+      modulePx: 22,        // pixels per module in the canvas backing store
+      quietModules: 2,     // blank border modules around the symbol
+      dotRatio: 1.08,      // dot diameter as a fraction of module pitch.
+                           // Slightly over 1: neighbouring dots overlap
+                           // a little, like a real peen mark, so the
+                           // finder edges stay connected and ordinary
+                           // scanners read the code. (Verified
+                           // 2026-12-03: ratios under 1.0 fail plain
+                           // ZXing decode; 1.08 decodes at full size
+                           // and downscaled.)
+    },
+    // The three ways the dot pin symbol can be drawn.
+    styles: {
+      dots:   { background: '#ffffff', foreground: '#14181d', round: true  },
+      metal:  { background: '#2a2e35', foreground: '#f2f3f5', round: true  },
+      square: { background: '#ffffff', foreground: '#14181d', round: false },
+    },
+    // Sizes used when the dot pin card is exported as one PNG.
+    png: { width: 760, symbolModulePx: 20, topMargin: 28,
+           headerFontSize: 26, textFontSize: 42, payloadFontSize: 21,
+           lineHeight: 62 },
+  },
 
   // UI behaviour.
   inputDebounceMs: 350,   // wait this long after typing stops before rebuilding
@@ -340,11 +507,57 @@ function formatPartNumber(digits) {
   return digits;
 }
 
+// Clean one typed field body: drop spaces, tolerate a pasted identifier,
+// and uppercase the fields GM writes in uppercase.
+function cleanFieldBody(key, rawValue) {
+  var value = (rawValue || '').replace(/ /g, '').trim();
+  value = stripDataIdentifier(fieldDefinition(key), value);
+  if (key === 'vpps' || key === 'trace') value = value.toUpperCase();
+  return value;
+}
+
+// Check one field body against its GMW rule. Returns '' when correct,
+// otherwise a short "what is needed" message for the field's status line.
+function fieldProblem(key, body) {
+  var rule = CONFIG.fieldRules[key];
+  if (!body) return 'empty — needs ' + rule.needs;
+  if (rule.pattern.test(body)) return '';
+  return body.length + '/' + rule.length + ' — needs ' + rule.needs;
+}
+
+// A field-body assembly { vpps, part, duns, trace } with no identifiers.
+function emptyBody() {
+  return { vpps: '', part: '', duns: '', trace: '' };
+}
+
+// True when every field of a body holds something.
+function isCompleteBody(body) {
+  return CONFIG.fieldsInOrder.every(function (definition) {
+    return (body[definition.key] || '').length > 0;
+  });
+}
+
+// Body -> wire assembly (identifiers attached), and back.
+function bodyToAssembly(body) {
+  var assembly = {};
+  CONFIG.fieldsInOrder.forEach(function (definition) {
+    assembly[definition.key] = definition.dataIdentifier + body[definition.key];
+  });
+  return assembly;
+}
+function assemblyToBody(assembly) {
+  var body = {};
+  CONFIG.fieldsInOrder.forEach(function (definition) {
+    body[definition.key] = cleanFieldBody(definition.key, assembly[definition.key] || '');
+  });
+  return body;
+}
+
 
 /* ============================================================================
    LAYER 1 — INPUT PARSING
    Turns whatever the user pasted (Scandit / Keyence / generator output,
-   or just a trace code) into label data.
+   a dot pin string, or just a trace code) into assembly data.
    ========================================================================== */
 
 // Scanners and tools do not all spell control characters the same way:
@@ -427,6 +640,7 @@ function parseAssembliesBySeparator(text) {
 // GMW 15862 fixes every field's length (see CONFIG.strippedFieldLengths),
 // so assemblies can still be found by shape: Y+14 (VPPS), P+8 digits
 // (part), 12V+9 digits (DUNS), T+16 (trace), repeated once per assembly.
+// This is also the shape of a dot pin string.
 function parseAssembliesByShape(text) {
   var lengths = CONFIG.strippedFieldLengths;
   var pattern = new RegExp(
@@ -491,6 +705,46 @@ function parseAssembliesByShortShape(text) {
   return assemblies;
 }
 
+// Case 4 (Dot Pin loading) — a real dot-peen mark as GM Scan Pro
+// sometimes reads it: the four fields are all present exactly once and
+// in order, but stray characters sit between them (e.g.
+// "Y9310100000000J1P12726383…"). Find each field on its own pattern;
+// anything between fields is ignored, exactly as GM Scan Pro's DPM
+// parser treats such marks. Returns a body, or null.
+function parseAssemblyByDpmShape(text) {
+  var body = normalizeControlCharacters(text).replace(/[\x00-\x1F\x7F]/g, '');
+  function onlyMatch(pattern) {
+    var found = body.match(pattern);
+    return (found && found.length === 1) ? found[0] : null;
+  }
+  var vpps  = onlyMatch(/Y[0-9]{13}[A-Z]/gi);
+  var part  = onlyMatch(/P[0-9]{8}/g);
+  var duns  = onlyMatch(/12V[0-9]{9}/gi);
+  var trace = onlyMatch(/T[A-Z0-9]{16}/gi);
+  if (!vpps || !part || !duns || !trace) return null;
+  var at = [body.indexOf(vpps), body.indexOf(part),
+            body.indexOf(duns), body.indexOf(trace)];
+  if (!(at[0] < at[1] && at[1] < at[2] && at[2] < at[3])) return null;
+  return {
+    vpps:  cleanFieldBody('vpps', vpps),
+    part:  cleanFieldBody('part', part),
+    duns:  cleanFieldBody('duns', duns),
+    trace: cleanFieldBody('trace', trace),
+  };
+}
+
+// Pick the SA assembly out of a parsed label: the assembly whose VPPS
+// matches the preferred SA VPPS, else the last assembly (component
+// assemblies follow the finish-good one on GM labels). Returns a body.
+function pickSaBody(assemblies, preferredVppsBody) {
+  if (!assemblies || assemblies.length === 0) return null;
+  var bodies = assemblies.map(assemblyToBody);
+  for (var i = 0; i < bodies.length; i++) {
+    if (preferredVppsBody && bodies[i].vpps === preferredVppsBody) return bodies[i];
+  }
+  return bodies[bodies.length - 1];
+}
+
 // Pull a trace code out of free-form text: a full scan string, "T…",
 // or the bare 16-character code. Returns the code with its "T"
 // identifier, e.g. "TA1262247T1XX0001", or '' when there is none.
@@ -511,8 +765,9 @@ function extractTraceCode(text) {
    LAYER 2 — LABEL MODEL
    The label's data. An assembly keeps its data identifiers on the stored
    values ("P87846497"), so the payload builder can concatenate blindly.
-   assemblies[0] is the finish-good assembly; any further assemblies are
-   component assemblies, encoded in the Data Matrix only.
+   assemblies[0] is the finish-good (FA) assembly; any further
+   assemblies are SA/component assemblies, encoded in the Data Matrix
+   only.
    ========================================================================== */
 
 function createEmptyLabel() {
@@ -540,7 +795,7 @@ function setLabelFromScanString(label, text) {
   return true;
 }
 
-// Build the exact byte payload that goes into the Data Matrix:
+// Build the exact byte payload that goes into the label Data Matrix:
 // "[)><RS>06<GS>Y…<GS>P…<GS>12V…<GS>T…[<RS>Y…<GS>…]*<RS><EOT>".
 // The first assembly follows the "06" format header; each further
 // assembly is <RS>-separated; fields inside an assembly are <GS>-separated.
@@ -556,7 +811,7 @@ function buildPayload(label) {
   return out + CONFIG.recordSeparator + CONFIG.endOfTransmission;
 }
 
-// The single entry point for pasted text. Handles three cases:
+// The single entry point for pasted label text. Handles three cases:
 //   1. a full scan string  -> rebuilds the whole label
 //   2. just a trace code   -> updates the finish-good trace, keeps the rest
 //   3. empty box           -> clears the label (there is no default label)
@@ -594,7 +849,178 @@ function printedLines(label) {
 
 
 /* ============================================================================
-   LAYER 3 — RENDERING
+   LAYER 3 — MANUAL FA + SA ENTRY
+   Type the FA and SA data to generate a label without scanning. The
+   manual forms and the paste/scan box are two views of the same label:
+   scanning or pasting fills the forms; editing the forms rebuilds the
+   label. The displayed code always matches the displayed data:
+     - the label is generated once the FA section is complete;
+     - an SA section joins the label once all four of its fields are
+       filled (a half-filled SA is named in the status line and left
+       out, never half-encoded);
+     - length checks warn but never block (what is typed is encoded).
+   ========================================================================== */
+
+// Manual sections as field bodies: [0] is FA, [1..] are SA 1, SA 2, …
+var manualAssemblies = [emptyBody(), Object.assign({}, CONFIG.saExample)];
+
+// Section title: FA for the first, "SA n — Sub-Assembly" for the rest.
+function manualSectionTitle(index) {
+  return index === 0 ? 'FA — Final Assembly'
+                     : 'SA ' + index + ' — Sub-Assembly';
+}
+
+// Build the manual section DOM from manualAssemblies. Called only on
+// structural changes (add/remove section, sync from a scan/paste) —
+// never per keystroke, so typing never loses focus.
+function buildManualSections() {
+  var container = document.getElementById('manualAssemblies');
+  container.innerHTML = '';
+  manualAssemblies.forEach(function (body, index) {
+    var box = document.createElement('div');
+    box.className = 'assemblybox';
+
+    var head = document.createElement('div');
+    head.className = 'assemblyhead';
+    var title = document.createElement('span');
+    title.textContent = manualSectionTitle(index);
+    head.appendChild(title);
+    if (index > 0) {
+      var removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.textContent = 'Remove SA';
+      removeBtn.addEventListener('click', function () { removeSaSection(index); });
+      head.appendChild(removeBtn);
+    }
+    box.appendChild(head);
+
+    var grid = document.createElement('div');
+    grid.className = 'fieldgrid';
+    CONFIG.fieldsInOrder.forEach(function (definition) {
+      var key = definition.key;
+      var labelEl = document.createElement('label');
+      labelEl.textContent = { vpps: 'VPPS', part: 'Part number (PN)',
+                              duns: 'DUNS', trace: 'Trace code' }[key];
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.autocomplete = 'off';
+      if (key === 'part' || key === 'duns') input.inputMode = 'numeric';
+      input.id = 'manual-' + index + '-' + key;
+      input.value = body[key];
+      input.setAttribute('data-asm', String(index));
+      input.setAttribute('data-field', key);
+      var status = document.createElement('span');
+      status.className = 'fieldstatus';
+      status.id = 'manual-status-' + index + '-' + key;
+      labelEl.appendChild(input);
+      labelEl.appendChild(status);
+      grid.appendChild(labelEl);
+    });
+    box.appendChild(grid);
+    container.appendChild(box);
+  });
+  updateManualStatuses();
+}
+
+// Refresh every manual field's length-check line and the Add SA button.
+function updateManualStatuses() {
+  manualAssemblies.forEach(function (body, index) {
+    CONFIG.fieldsInOrder.forEach(function (definition) {
+      var key = definition.key;
+      var status = document.getElementById('manual-status-' + index + '-' + key);
+      if (!status) return;
+      var problem = fieldProblem(key, body[key]);
+      status.textContent = problem ? '⚠ ' + problem
+                                   : '✓ ' + body[key].length + '/' + CONFIG.fieldRules[key].length;
+      status.className = 'fieldstatus ' + (problem ? 'bad' : 'ok');
+    });
+  });
+  document.getElementById('addSaBtn').disabled =
+    manualAssemblies.length - 1 >= CONFIG.maxSaSections;
+}
+
+// Rebuild the label from the manual sections (see the layer rules
+// above), refresh the status line, and redraw.
+function manualToLabel() {
+  var fa = manualAssemblies[0];
+  var status = document.getElementById('manualStatus');
+  var included = [];
+  var skipped = [];
+  if (isCompleteBody(fa)) {
+    included.push(fa);
+    for (var i = 1; i < manualAssemblies.length; i++) {
+      var sa = manualAssemblies[i];
+      if (isCompleteBody(sa)) included.push(sa);
+      else if (CONFIG.fieldsInOrder.some(function (d) { return sa[d.key].length > 0; })) {
+        skipped.push(i);
+      }
+    }
+  }
+  label.assemblies = included.map(bodyToAssembly);
+
+  if (!isCompleteBody(fa)) {
+    status.textContent = 'Complete all FA fields to generate the label.';
+    status.className = 'manualstatus bad';
+  } else if (skipped.length > 0) {
+    status.textContent = '⚠ SA ' + skipped.join(', SA ') +
+      ' incomplete — not included in the label yet.';
+    status.className = 'manualstatus bad';
+  } else {
+    status.textContent = '✓ Label generated from manual data: FA + ' +
+      (included.length - 1) + ' SA.';
+    status.className = 'manualstatus ok';
+  }
+  updateManualStatuses();
+  renderApp(label);
+}
+
+// One manual input changed: update the model and regenerate.
+function applyManualInput(index, key, rawValue) {
+  if (!manualAssemblies[index]) return;
+  manualAssemblies[index][key] = cleanFieldBody(key, rawValue);
+  document.getElementById('errLine').textContent = '';
+  manualToLabel();
+}
+
+// Add one more SA section (up to CONFIG.maxSaSections).
+function addSaSection() {
+  if (manualAssemblies.length - 1 >= CONFIG.maxSaSections) return;
+  manualAssemblies.push(emptyBody());
+  buildManualSections();
+  manualToLabel();
+}
+
+// Remove an SA section. The FA section (index 0) cannot be removed.
+function removeSaSection(index) {
+  if (index <= 0 || index >= manualAssemblies.length) return;
+  manualAssemblies.splice(index, 1);
+  buildManualSections();
+  manualToLabel();
+}
+
+// Sync the manual forms from the label (after a scan/paste). An empty
+// label returns the forms to their starting state: FA blank, SA 1
+// holding the SA example.
+function syncManualFromLabel() {
+  if (label.assemblies.length === 0) {
+    manualAssemblies = [emptyBody(), Object.assign({}, CONFIG.saExample)];
+  } else {
+    manualAssemblies = label.assemblies.map(assemblyToBody);
+  }
+  buildManualSections();
+  manualToLabel();
+}
+
+// True when any manual field holds data (drives the Reset button).
+function manualHasData() {
+  return manualAssemblies.some(function (body) {
+    return CONFIG.fieldsInOrder.some(function (d) { return body[d.key].length > 0; });
+  });
+}
+
+
+/* ============================================================================
+   LAYER 4 — RENDERING (label)
    Label data -> Data Matrix canvas + printed text on the page.
    ========================================================================== */
 
@@ -619,18 +1045,17 @@ function drawDataMatrix(payload) {
   });
 }
 
-// Refresh the whole page from the label: empty placeholder when there is
-// no label yet, otherwise the symbol plus the printed lines. Buttons are
-// only enabled when a label exists.
+// Refresh the label page from the label: empty placeholder when there
+// is no label yet, otherwise the symbol plus the printed lines.
+// Share/print need a label; Reset also wakes for manual data.
 function renderApp(appLabel) {
   var hasLabel = appLabel.assemblies.length > 0;
 
   document.getElementById('emptyNote').style.display = hasLabel ? 'none' : 'block';
   document.getElementById('labelCard').style.display = hasLabel ? 'flex' : 'none';
-  document.getElementById('editPanel').style.display = hasLabel ? 'block' : 'none';
   document.getElementById('shareBtn').disabled = !hasLabel;
   document.getElementById('printBtn').disabled = !hasLabel;
-  document.getElementById('resetBtn').disabled = !hasLabel;
+  document.getElementById('resetBtn').disabled = !(hasLabel || manualHasData());
   if (!hasLabel) return;
 
   var errorLine = document.getElementById('errLine');
@@ -649,9 +1074,9 @@ function renderApp(appLabel) {
 
 
 /* ============================================================================
-   LAYER 4 — EXPORT
-   Whole-label JPEG (symbol + printed text composed on one canvas) for the
-   native share sheet / download, plus printing.
+   LAYER 5 — EXPORT (label)
+   Whole-label JPEG (symbol + printed text composed on one canvas) for
+   the native share sheet / download, plus printing.
    ========================================================================== */
 
 // Compose the visible label (symbol + printed text lines) onto one canvas
@@ -743,63 +1168,377 @@ function shareLabel(appLabel) {
 
 
 /* ============================================================================
-   LAYER 5 — EDITING
-   The four fields of the finish-good assembly, editable in place. There is
-   deliberately NO validation here: the shopfloor asked to scan a part, fix
-   a field, and get a new label. What is typed is what gets encoded.
-   Editing updates the label model and redraws the symbol at once; the
-   paste box is left alone (a new paste still replaces the whole label).
+   LAYER 6 — DOT PIN
+   SA data -> dot Data Matrix + printed text, and PNG export. The
+   barcode library gives the module grid (which modules are dark);
+   this layer draws that grid as dots, the way a dot-peen machine
+   marks metal. The payload is one continuous string "Y…P…12V…T…"
+   (no label envelope), so GM Scan Pro reads it as an SA assembly.
    ========================================================================== */
 
-// Field keys in the order they appear in the edit panel.
-var EDIT_FIELDS = ['part', 'vpps', 'duns', 'trace'];
+var dotAssembly = Object.assign({}, CONFIG.saExample);
+var dotStyle = 'dots';   // 'dots' | 'metal' | 'square'
 
-// The input element id for a field key: 'part' -> 'editPart'.
-function editInputId(key) {
-  return 'edit' + key.charAt(0).toUpperCase() + key.slice(1);
+// Build the exact string that goes into the dot pin Data Matrix.
+function buildDotPayload(a) {
+  var out = '';
+  CONFIG.fieldsInOrder.forEach(function (definition) {
+    out += definition.dataIdentifier + a[definition.key];
+  });
+  return out;
 }
 
-// Copy the finish-good assembly's values into the edit inputs
-// (without their data identifiers; part number without its space).
-function fillEditFields(appLabel) {
-  var first = appLabel.assemblies[0];
-  if (!first) return;
-  EDIT_FIELDS.forEach(function (key) {
-    var input = document.getElementById(editInputId(key));
-    if (!input) return;
-    input.value = stripDataIdentifier(fieldDefinition(key), first[key] || '')
-      .replace(/ /g, '');
+// Ask the barcode library for the Data Matrix module grid of a payload.
+// Returns { pixs, pixx, pixy }: pixs is row-major from the top-left,
+// 1 = dark module, 0 = light module.
+function symbolMatrix(payload) {
+  if (typeof bwipjs === 'undefined') {
+    throw new Error('The barcode library did not load. ' +
+                    'Keep the bwip-js script block in this file.');
+  }
+  var raw = bwipjs.raw({ bcid: 'datamatrix', text: payload, scale: 1 });
+  if (!raw || raw.length === 0) throw new Error('No symbol was produced.');
+  return raw[0];
+}
+
+// Draw a module grid onto a canvas in the chosen style, with the blank
+// quiet-zone border scanners need. The canvas is sized to fit exactly:
+// (modules + 2 × quiet) × modulePx in each direction.
+function drawSymbol(canvas, matrix, styleKey, modulePx) {
+  var style = CONFIG.dotpin.styles[styleKey];
+  var quiet = CONFIG.dotpin.symbol.quietModules;
+  var cols = matrix.pixx, rows = matrix.pixy;
+  canvas.width  = (cols + 2 * quiet) * modulePx;
+  canvas.height = (rows + 2 * quiet) * modulePx;
+
+  var ctx = canvas.getContext('2d');
+  ctx.fillStyle = style.background;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = style.foreground;
+
+  var radius = modulePx * CONFIG.dotpin.symbol.dotRatio / 2;
+  for (var y = 0; y < rows; y++) {
+    for (var x = 0; x < cols; x++) {
+      if (matrix.pixs[y * cols + x] !== 1) continue;
+      var left = (x + quiet) * modulePx;
+      var top  = (y + quiet) * modulePx;
+      if (style.round) {
+        ctx.beginPath();
+        ctx.arc(left + modulePx / 2, top + modulePx / 2, radius, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(left, top, modulePx, modulePx);
+      }
+    }
+  }
+}
+
+// The Dot Pin human-readable lines, without identifiers.
+function dotPrintedLines(a) {
+  return CONFIG.printedLines.map(function (key) {
+    return (key === 'part') ? formatPartNumber(a[key]) : a[key];
   });
 }
 
-// One edit input changed: write it back into the label model
-// (data identifier re-attached) and redraw the label.
-function applyEditField(key, rawValue) {
-  if (label.assemblies.length === 0) return;
-  var definition = fieldDefinition(key);
-  var value = (rawValue || '').replace(/ /g, '').trim();
-  value = stripDataIdentifier(definition, value);   // tolerate a pasted "P…" too
-  if (key === 'vpps' || key === 'trace') value = value.toUpperCase();
-  label.assemblies[0][key] = definition.dataIdentifier + value;
-  renderApp(label);
+function dotInputId(key) {
+  return 'dot' + key.charAt(0).toUpperCase() + key.slice(1);
+}
+
+// Copy the dot pin data into its entry inputs.
+function fillDotFields() {
+  CONFIG.fieldsInOrder.forEach(function (definition) {
+    document.getElementById(dotInputId(definition.key)).value = dotAssembly[definition.key];
+  });
+}
+
+// Refresh the Dot Pin page: symbol, printed lines, payload text,
+// per-field checks and the overall status line. Export buttons are
+// only enabled when a complete code is on screen.
+function renderDotpin() {
+  var complete = isCompleteBody(dotAssembly);
+  var errorLine = document.getElementById('dotErrLine');
+
+  document.getElementById('dotEmptyNote').style.display = complete ? 'none' : 'block';
+  document.getElementById('dotCodeCard').style.display = complete ? 'block' : 'none';
+  document.getElementById('dotShareBtn').disabled = !complete;
+  document.getElementById('dotCodeOnlyBtn').disabled = !complete;
+  document.getElementById('dotPrintBtn').disabled = !complete;
+  document.getElementById('dotCopyBtn').disabled = !complete;
+  document.getElementById('dotLoadSaBtn').disabled = label.assemblies.length === 0;
+
+  var allGood = true;
+  CONFIG.fieldsInOrder.forEach(function (definition) {
+    var key = definition.key;
+    var problem = fieldProblem(key, dotAssembly[key]);
+    if (problem) allGood = false;
+    var status = document.getElementById('dotStatus' + key.charAt(0).toUpperCase() + key.slice(1));
+    status.textContent = problem ? '⚠ ' + problem
+                                 : '✓ ' + dotAssembly[key].length + '/' + CONFIG.fieldRules[key].length;
+    status.className = 'fieldstatus ' + (problem ? 'bad' : 'ok');
+  });
+
+  var payload = buildDotPayload(dotAssembly);
+  showText('dotPayloadText', complete ? payload + '   (' + payload.length + ' characters)'
+                                      : '—');
+  var overall = document.getElementById('dotOverallStatus');
+  if (!complete) {
+    overall.textContent = 'Fill in all four fields to generate the code.';
+    overall.className = 'overall bad';
+  } else if (allGood) {
+    overall.textContent = '✓ All field lengths match GMW 15862 — GM Scan Pro will read this as a valid SA assembly.';
+    overall.className = 'overall ok';
+  } else {
+    overall.textContent = '⚠ A field above does not match its GMW length yet — the code is still generated from what you typed.';
+    overall.className = 'overall bad';
+  }
+
+  if (!complete) return;
+  try {
+    var matrix = symbolMatrix(payload);
+    drawSymbol(document.getElementById('dotCanvas'), matrix,
+               dotStyle, CONFIG.dotpin.symbol.modulePx);
+  } catch (error) {
+    errorLine.textContent = 'Could not draw the Data Matrix: ' + error.message;
+    return;
+  }
+  var lines = dotPrintedLines(dotAssembly);
+  showText('dotHrPart',  lines[0]);
+  showText('dotHrVpps',  lines[1]);
+  showText('dotHrDuns',  lines[2]);
+  showText('dotHrTrace', lines[3]);
+}
+
+// One Dot Pin entry input changed: update the model and redraw.
+function applyDotField(key, rawValue) {
+  dotAssembly[key] = cleanFieldBody(key, rawValue);
+  document.getElementById('dotErrLine').textContent = '';
+  renderDotpin();
+}
+
+// "Trace +1": advance the trace's trailing number by one, keeping its
+// width (…000067 -> …000068), for generating the next part's code.
+function nextDotTrace() {
+  var match = dotAssembly.trace.match(/^(.*?)(\d+)$/);
+  if (!match) {
+    document.getElementById('dotErrLine').textContent =
+      'Trace +1 needs a trace ending in a number.';
+    return;
+  }
+  var next = String(parseInt(match[2], 10) + 1);
+  while (next.length < match[2].length) next = '0' + next;
+  dotAssembly.trace = match[1] + next;
+  fillDotFields();
+  renderDotpin();
+}
+
+// Load the SA assembly of the current label into Dot Pin mode.
+function loadSaFromLabel() {
+  var sa = pickSaBody(label.assemblies, dotAssembly.vpps);
+  if (!sa) {
+    document.getElementById('dotErrLine').textContent =
+      'No label yet — build or scan a label first.';
+    return;
+  }
+  CONFIG.fieldsInOrder.forEach(function (definition) {
+    if (sa[definition.key]) dotAssembly[definition.key] = sa[definition.key];
+  });
+  document.getElementById('dotErrLine').textContent = '';
+  fillDotFields();
+  renderDotpin();
+}
+
+// Back to the SA example. Stops an active scan too.
+function resetDotpin() {
+  stopScan();
+  dotAssembly = Object.assign({}, CONFIG.saExample);
+  document.getElementById('dotPasteBox').value = '';
+  document.getElementById('dotErrLine').textContent = '';
+  setDotStyle('dots');
+  fillDotFields();
+  renderDotpin();
+}
+
+// Switch how the dot pin symbol is drawn and mark the active button.
+function setDotStyle(styleKey) {
+  dotStyle = styleKey;
+  ['dots', 'metal', 'square'].forEach(function (key) {
+    var btn = document.getElementById('style' + key.charAt(0).toUpperCase() + key.slice(1));
+    btn.className = (key === styleKey) ? 'active' : '';
+  });
+  renderDotpin();
+}
+
+// Copy the dot pin payload to the clipboard, with a fallback for
+// browsers without the clipboard API.
+function copyDotPayload() {
+  var payload = buildDotPayload(dotAssembly);
+  var done = function () {
+    var btn = document.getElementById('dotCopyBtn');
+    btn.textContent = 'Copied ✓';
+    setTimeout(function () { btn.textContent = 'Copy payload'; }, 1500);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(payload).then(done).catch(function () { fallbackCopy(); });
+  } else {
+    fallbackCopy();
+  }
+  function fallbackCopy() {
+    var box = document.getElementById('dotPasteBox');
+    box.value = payload;
+    box.select();
+    try { document.execCommand('copy'); done(); } catch (error) { /* user can copy by hand */ }
+  }
+}
+
+// The Dot Pin entry point for pasted/scanned text. Handles three cases:
+//   1. a full scan string  -> fills the SA fields (SA assembly picked)
+//   2. just a trace code   -> updates only the trace, keeps the rest
+//   3. empty box           -> nothing to do (the typed fields stay)
+// Returns { ok:true } or { ok:false, message:'…' }.
+function applyDotPastedText(text) {
+  var clean = (text || '').trim();
+  if (!clean) return { ok: true };
+
+  var sa = pickSaBody(parseAssemblies(clean), dotAssembly.vpps);
+  if (!sa) sa = parseAssemblyByDpmShape(clean);
+  if (sa) {
+    CONFIG.fieldsInOrder.forEach(function (definition) {
+      if (sa[definition.key]) dotAssembly[definition.key] = sa[definition.key];
+    });
+    return { ok: true };
+  }
+  var traceCode = extractTraceCode(clean);
+  if (traceCode) {
+    dotAssembly.trace = stripDataIdentifier(fieldDefinition('trace'), traceCode);
+    return { ok: true };
+  }
+  return { ok: false, message: "Couldn't read that string — fields unchanged." };
+}
+
+// --- Dot Pin PNG export -------------------------------------------------
+// PNG, not JPEG: JPEG compression smears dot edges, PNG keeps every
+// dot crisp for scanning.
+
+function dotFileName(kind) {
+  return 'dotpin-' + kind + '-' + (dotAssembly.trace || 'SA') + '.png';
+}
+
+// Compose the shareable card: SA tag line, symbol, printed lines and
+// the payload string, on one white canvas. Returns a PNG blob.
+function createDotCardPng() {
+  return new Promise(function (resolve, reject) {
+    try {
+      var cfg = CONFIG.dotpin.png;
+      var matrix = symbolMatrix(buildDotPayload(dotAssembly));
+
+      var symbolCanvas = document.createElement('canvas');
+      drawSymbol(symbolCanvas, matrix, dotStyle, cfg.symbolModulePx);
+
+      var lines = dotPrintedLines(dotAssembly);
+      var height = cfg.topMargin + cfg.headerFontSize + 18 +
+                   symbolCanvas.height + 18 +
+                   lines.length * cfg.lineHeight + 14 +
+                   cfg.payloadFontSize + cfg.topMargin;
+
+      var canvas = document.createElement('canvas');
+      canvas.width = cfg.width;
+      canvas.height = height;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.imageSmoothingEnabled = false;   // keep symbol edges crisp
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      var y = cfg.topMargin + cfg.headerFontSize / 2;
+      ctx.fillStyle = '#1c2733';
+      ctx.font = '800 ' + cfg.headerFontSize + "px -apple-system, 'Segoe UI', Arial, sans-serif";
+      ctx.fillText('SA · SUB ASSEMBLY · DOT PIN', cfg.width / 2, y);
+      y += cfg.headerFontSize / 2 + 18;
+
+      ctx.drawImage(symbolCanvas, (cfg.width - symbolCanvas.width) / 2, y);
+      y += symbolCanvas.height + 18;
+
+      ctx.fillStyle = '#111111';
+      ctx.font = "700 " + cfg.textFontSize + "px 'Courier New', Courier, monospace";
+      lines.forEach(function (line) {
+        ctx.fillText(line, cfg.width / 2, y + cfg.lineHeight / 2);
+        y += cfg.lineHeight;
+      });
+
+      y += 14;
+      ctx.fillStyle = '#5b6b7d';
+      ctx.font = cfg.payloadFontSize + "px ui-monospace, Menlo, Consolas, monospace";
+      ctx.fillText(buildDotPayload(dotAssembly), cfg.width / 2, y + cfg.payloadFontSize / 2);
+
+      canvas.toBlob(function (blob) {
+        if (blob) resolve(blob);
+        else reject(new Error('PNG encoding failed'));
+      }, 'image/png');
+    } catch (error) {
+      reject(error);
+    }
+  });
+}
+
+// The symbol alone, at a larger module size, in the current style —
+// the file to drop into a test sheet or peening-machine setup.
+function createDotCodeOnlyPng() {
+  return new Promise(function (resolve, reject) {
+    try {
+      var canvas = document.createElement('canvas');
+      drawSymbol(canvas, symbolMatrix(buildDotPayload(dotAssembly)),
+                 dotStyle, 24);
+      canvas.toBlob(function (blob) {
+        if (blob) resolve(blob);
+        else reject(new Error('PNG encoding failed'));
+      }, 'image/png');
+    } catch (error) {
+      reject(error);
+    }
+  });
+}
+
+// Share a PNG through the phone share sheet when possible; otherwise
+// download it. Used by both Dot Pin export buttons.
+function shareDotPng(pngPromise, kind) {
+  pngPromise.then(function (blob) {
+    var name = dotFileName(kind);
+    var file = null;
+    try { file = new File([blob], name, { type: 'image/png' }); }
+    catch (error) { file = null; }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: 'SA dot pin code' }).catch(function (error) {
+        if (!error || error.name !== 'AbortError') downloadBlob(blob, name);
+      });
+    } else {
+      downloadBlob(blob, name);
+    }
+  }).catch(function (error) {
+    alert('Could not make the image: ' + (error && error.message || error));
+  });
 }
 
 
 /* ============================================================================
-   LAYER 6 — SCANNING
-   Point the camera at the label's Data Matrix and the decoded scan string
-   flows through the same applyPastedText() as a paste — so scanning adds
-   no new parsing and no validation of its own. Two decode engines, in
-   order: the browser's built-in BarcodeDetector (fast, Chrome/Edge), then
-   the vendored ZXing-C++ WASM decoder (vendor/zxing_reader.js, which is
-   what makes scanning work on iPhones). When neither is available the
-   page says so and the paste box is still there.
+   LAYER 7 — SCANNING
+   Point the camera at a code and the decoded scan string flows through
+   the same paste path as typing it — so scanning adds no new parsing
+   and no validation of its own. Two decode engines, in order: the
+   browser's built-in BarcodeDetector (fast, Chrome/Edge), then the
+   vendored ZXing-C++ WASM decoder (vendor/zxing_reader.js, which is
+   what makes scanning work on iPhones). In Dot Pin mode every fourth
+   WASM frame is tried inverted, for light dots on dark metal. When
+   neither engine is available the page says so and the paste box is
+   still there.
    ========================================================================== */
 
+var currentMode = 'label';  // 'label' | 'dotpin'
 var scanStream = null;      // the open camera, if any
 var scanTimer = null;       // the chained decode loop; null means stopped
 var scanDetector = null;    // one BarcodeDetector, reused across scans
 var scanCanvas = null;      // one off-screen canvas for WASM frames
+var scanFrameCount = 0;     // frames tried this scan (drives inversion)
 
 // Point the vendored ZXing decoder at its .wasm file (same folder layout
 // as GM Scan Pro). Missing files fail silently — scanning then relies on
@@ -825,13 +1564,22 @@ function stopScan() {
   document.getElementById('scanPanel').style.display = 'none';
 }
 
-// A decode succeeded: same path as pasting the string by hand.
+// A decode succeeded: same path as pasting the string by hand, in
+// whichever mode is on screen.
 function acceptScan(text) {
   stopScan();
+  if (currentMode === 'dotpin') {
+    document.getElementById('dotPasteBox').value = text;
+    var dotResult = applyDotPastedText(text);
+    document.getElementById('dotErrLine').textContent = dotResult.ok ? '' : dotResult.message;
+    if (dotResult.ok) fillDotFields();
+    renderDotpin();
+    return;
+  }
   document.getElementById('pasteBox').value = text;
   var result = applyPastedText(label, text);
   document.getElementById('errLine').textContent = result.ok ? '' : result.message;
-  if (result.ok) fillEditFields(label);
+  if (result.ok) syncManualFromLabel();
   renderApp(label);
 }
 
@@ -847,8 +1595,18 @@ function wasmDecodeImageData(imageData) {
   }).catch(function () { return ''; });
 }
 
+// Invert image data in place (light dots on dark metal become the dark
+// dots on light that decoders expect). Returns the same image data.
+function invertImageData(imageData) {
+  var d = imageData.data;
+  for (var i = 0; i < d.length; i += 4) {
+    d[i] = 255 - d[i]; d[i + 1] = 255 - d[i + 1]; d[i + 2] = 255 - d[i + 2];
+  }
+  return imageData;
+}
+
 // One WASM decode attempt on a video frame. Returns the text or ''.
-function wasmDecodeFrame(video) {
+function wasmDecodeFrame(video, invert) {
   if (!scanCanvas) scanCanvas = document.createElement('canvas');
   var width = video.videoWidth, height = video.videoHeight;
   if (!width || !height) return Promise.resolve('');
@@ -858,6 +1616,7 @@ function wasmDecodeFrame(video) {
   var imageData;
   try { imageData = ctx.getImageData(0, 0, width, height); }
   catch (error) { return Promise.resolve(''); }
+  if (invert) invertImageData(imageData);
   return wasmDecodeImageData(imageData);
 }
 
@@ -869,6 +1628,7 @@ function scanLoop(video, useNative) {
     scanTimer = setTimeout(function () { scanLoop(video, useNative); }, CONFIG.scan.frameGapMs);
     return;
   }
+  scanFrameCount++;
   var attempt;
   if (useNative && scanDetector) {
     attempt = scanDetector.detect(video).then(function (barcodes) {
@@ -876,7 +1636,9 @@ function scanLoop(video, useNative) {
       return '';
     }).catch(function () { return ''; });
   } else {
-    attempt = wasmDecodeFrame(video);
+    // Dot Pin mode: every fourth frame inverted, for peened marks.
+    attempt = wasmDecodeFrame(video,
+      currentMode === 'dotpin' && scanFrameCount % 4 === 0);
   }
   attempt.then(function (text) {
     if (text) { acceptScan(text); return; }
@@ -898,7 +1660,9 @@ function startScan() {
     return;
   }
   document.getElementById('scanPanel').style.display = 'block';
-  showScanStatus('Point the camera at the Data Matrix on the label.');
+  showScanStatus(currentMode === 'dotpin'
+    ? 'Point the camera at the dot pin code.'
+    : 'Point the camera at the Data Matrix on the label.');
   var video = document.getElementById('scanVideo');
   navigator.mediaDevices.getUserMedia({
     video: {
@@ -919,7 +1683,8 @@ function startScan() {
       showScanStatus('Scanner engine did not load — refresh the page and try again.');
       return;
     }
-    showScanStatus('Scanning — hold the label steady in the frame.');
+    showScanStatus('Scanning — hold the code steady in the frame.');
+    scanFrameCount = 0;
     scanTimer = setTimeout(function () { scanLoop(video, native); }, 300);
   }).catch(function () {
     showScanStatus('Camera unavailable — check the browser permission, or paste the scan string instead.');
@@ -928,32 +1693,43 @@ function startScan() {
 
 
 /* ============================================================================
-   LAYER 7 — PHOTO UPLOAD
-   A photo of a paper label, decoded on the device — the photo never
-   leaves the phone. Same two engines as live scanning (built-in
-   BarcodeDetector first, vendored ZXing WASM second), but a photo gets
-   several attempts: the code usually sits on the left of a GM label, so
-   left crops run first, then the full frame, then a center crop, then
-   high-contrast versions for glare and shadows. Paper labels only —
-   dot-peen metal marks belong to GM Scan Pro, not this tool.
-   A decoded photo flows through acceptScan(), exactly like a live scan.
+   LAYER 8 — PHOTO UPLOAD
+   A photo of a code, decoded on the device — the photo never leaves
+   the phone. Same two engines as live scanning (built-in
+   BarcodeDetector first, vendored ZXing WASM second), but a photo
+   gets several attempts. Label photos try left crops first (the code
+   usually sits on the left of a GM label); Dot Pin photos try center
+   crops and inverted versions (a peened mark is light dots on dark
+   metal, usually mid-part). A decoded photo flows through
+   acceptScan(), exactly like a live scan.
    ========================================================================== */
 
-// The photo attempts, in order. Widths cap the work: a 12MP phone photo
-// downscaled still resolves every module, and each attempt runs several
-// times faster than full-res.
-var PHOTO_TASKS = [
-  { width: 1200, region: 'left',   contrast: false },
-  { width: 800,  region: 'left',   contrast: false },
-  { width: 1600, region: 'full',   contrast: false },
-  { width: 1100, region: 'full',   contrast: false },
-  { width: 800,  region: 'full',   contrast: false },
-  { width: 1100, region: 'center', contrast: false },
-  { width: 750,  region: 'center', contrast: false },
-  { width: 1000, region: 'left',   contrast: true },
-  { width: 750,  region: 'left',   contrast: true },
-  { width: 1000, region: 'full',   contrast: true },
-  { width: 750,  region: 'full',   contrast: true },
+// The photo attempts, in order, per mode. Widths cap the work: a 12MP
+// phone photo downscaled still resolves every module, and each
+// attempt runs several times faster than full-res.
+var PHOTO_TASKS_LABEL = [
+  { width: 1200, region: 'left',   contrast: false, invert: false },
+  { width: 800,  region: 'left',   contrast: false, invert: false },
+  { width: 1600, region: 'full',   contrast: false, invert: false },
+  { width: 1100, region: 'full',   contrast: false, invert: false },
+  { width: 800,  region: 'full',   contrast: false, invert: false },
+  { width: 1100, region: 'center', contrast: false, invert: false },
+  { width: 750,  region: 'center', contrast: false, invert: false },
+  { width: 1000, region: 'left',   contrast: true,  invert: false },
+  { width: 750,  region: 'left',   contrast: true,  invert: false },
+  { width: 1000, region: 'full',   contrast: true,  invert: false },
+  { width: 750,  region: 'full',   contrast: true,  invert: false },
+];
+var PHOTO_TASKS_DOTPIN = [
+  { width: 1200, region: 'center', contrast: false, invert: false },
+  { width: 1600, region: 'full',   contrast: false, invert: false },
+  { width: 900,  region: 'center', contrast: false, invert: false },
+  { width: 1000, region: 'center', contrast: true,  invert: false },
+  { width: 1000, region: 'center', contrast: false, invert: true  },
+  { width: 1000, region: 'full',   contrast: true,  invert: true  },
+  { width: 800,  region: 'center', contrast: true,  invert: true  },
+  { width: 1000, region: 'left',   contrast: false, invert: false },
+  { width: 800,  region: 'full',   contrast: true,  invert: false },
 ];
 
 // The crop a region means, as a fraction of the photo.
@@ -972,8 +1748,8 @@ function photoCrop(img, region) {
   return crop;
 }
 
-// One photo attempt: crop, scale, optionally threshold to black/white,
-// then decode. Returns the text or ''.
+// One photo attempt: crop, scale, optionally threshold to black/white
+// and/or invert, then decode. Returns the text or ''.
 function photoAttempt(img, task) {
   var crop = photoCrop(img, task.region);
   var scale = Math.min(1, task.width / img.width);
@@ -982,27 +1758,24 @@ function photoAttempt(img, task) {
   canvas.height = Math.max(100, Math.round(crop.h * scale));
   var ctx = canvas.getContext('2d');
   ctx.drawImage(img, crop.x, crop.y, crop.w, crop.h, 0, 0, canvas.width, canvas.height);
-  if (task.contrast) {
-    try {
-      var imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      var d = imageData.data;
-      for (var i = 0; i < d.length; i += 4) {
-        var gray = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
-        var v = gray > 128 ? 255 : 0;
-        d[i] = v; d[i + 1] = v; d[i + 2] = v;
-      }
-      ctx.putImageData(imageData, 0, 0);
-    } catch (error) { return Promise.resolve(''); }
-  }
   var data;
   try { data = ctx.getImageData(0, 0, canvas.width, canvas.height); }
   catch (error) { return Promise.resolve(''); }
+  if (task.contrast || task.invert) {
+    var d = data.data;
+    for (var i = 0; i < d.length; i += 4) {
+      var v = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+      if (task.contrast) v = v > 128 ? 255 : 0;
+      if (task.invert) v = 255 - v;
+      d[i] = v; d[i + 1] = v; d[i + 2] = v;
+    }
+  }
   return wasmDecodeImageData(data);
 }
 
-// Decode a loaded label photo. Tries the built-in detector on a
-// downscaled full frame first, then the WASM attempts in order.
-// Returns the decoded text, or '' when nothing could be read.
+// Decode a loaded code photo. Tries the built-in detector on a
+// downscaled full frame first, then the mode's WASM attempts in
+// order. Returns the decoded text, or '' when nothing could be read.
 function decodePhotoImage(img) {
   var maxW = 1600;
   var scale = Math.min(1, maxW / img.width);
@@ -1025,19 +1798,20 @@ function decodePhotoImage(img) {
       }).catch(function () { return ''; });
     }
   }
+  var tasks = currentMode === 'dotpin' ? PHOTO_TASKS_DOTPIN : PHOTO_TASKS_LABEL;
   return first.then(function (text) {
     if (text) return text;
     var i = 0;
     var seen = {};
     var next = function () {
-      if (i >= PHOTO_TASKS.length) return Promise.resolve('');
-      var task = PHOTO_TASKS[i++];
+      if (i >= tasks.length) return Promise.resolve('');
+      var task = tasks[i++];
       // A task wider than the photo runs at scale 1 (never upscaled), so
       // two tasks for the same region at widths above the photo's width
       // are the same attempt — run it once, but never skip a region
       // outright: on a small or tightly cropped photo the full-frame
       // attempt is the one that reads the code.
-      var key = task.region + '|' + task.contrast + '|' +
+      var key = task.region + '|' + task.contrast + '|' + task.invert + '|' +
                 Math.min(task.width, img.width);
       if (seen[key]) return next();
       seen[key] = true;
@@ -1051,10 +1825,11 @@ function decodePhotoImage(img) {
 
 function handlePhotoFile(file) {
   if (!file) return;
-  var uploadBtn = document.getElementById('uploadBtn');
+  var uploadBtn = document.getElementById(currentMode === 'dotpin' ? 'dotUploadBtn' : 'uploadBtn');
+  var errLine = document.getElementById(currentMode === 'dotpin' ? 'dotErrLine' : 'errLine');
   uploadBtn.disabled = true;
   uploadBtn.textContent = 'Reading photo…';
-  document.getElementById('errLine').textContent = '';
+  errLine.textContent = '';
   var reader = new FileReader();
   reader.onload = function () {
     var img = new Image();
@@ -1064,7 +1839,7 @@ function handlePhotoFile(file) {
         uploadBtn.textContent = 'Upload photo';
         document.getElementById('photoInput').value = '';
         if (text) { acceptScan(text); return; }
-        document.getElementById('errLine').textContent =
+        errLine.textContent =
           "Couldn't read the code from this photo — try a closer, well-lit, straight-on photo, or paste the string instead.";
       });
     };
@@ -1072,7 +1847,7 @@ function handlePhotoFile(file) {
       uploadBtn.disabled = false;
       uploadBtn.textContent = 'Upload photo';
       document.getElementById('photoInput').value = '';
-      document.getElementById('errLine').textContent = "Couldn't open that photo — try another one, or paste the string instead.";
+      errLine.textContent = "Couldn't open that photo — try another one, or paste the string instead.";
     };
     img.src = reader.result;
   };
@@ -1080,29 +1855,43 @@ function handlePhotoFile(file) {
     uploadBtn.disabled = false;
     uploadBtn.textContent = 'Upload photo';
     document.getElementById('photoInput').value = '';
-    document.getElementById('errLine').textContent = "Couldn't open that photo — try another one, or paste the string instead.";
+    errLine.textContent = "Couldn't open that photo — try another one, or paste the string instead.";
   };
   reader.readAsDataURL(file);
 }
 
 
-// Clear everything back to the empty state: the paste box, the edit
-// inputs, and the label itself. Stops an active scan too.
+// Clear the label side back to its starting state: paste box, manual
+// forms (FA blank, SA 1 example) and the label itself. Stops a scan.
 function resetLabel() {
   stopScan();
   document.getElementById('pasteBox').value = '';
   document.getElementById('errLine').textContent = '';
-  EDIT_FIELDS.forEach(function (key) {
-    document.getElementById(editInputId(key)).value = '';
-  });
   label.assemblies = [];
+  syncManualFromLabel();
   renderApp(label);
 }
 
 
 /* ============================================================================
-   UI WIRING — connects the page to the layers above.
+   UI WIRING — connects the page to the layers above, and switches modes.
    ========================================================================== */
+
+// Switch between GM Label and Dot Pin modes. Each mode keeps its own
+// data; switching never clears anything.
+function setMode(mode) {
+  currentMode = mode;
+  document.body.dataset.mode = mode;
+  document.getElementById('labelMode').style.display = mode === 'label' ? 'block' : 'none';
+  document.getElementById('dotpinMode').style.display = mode === 'dotpin' ? 'block' : 'none';
+  document.getElementById('tabLabel').className = mode === 'label' ? 'active' : '';
+  document.getElementById('tabDotpin').className = mode === 'dotpin' ? 'active' : '';
+  document.getElementById('modeHint').textContent = mode === 'dotpin'
+    ? 'Build an SA dot-peen code: enter VPPS, part number, DUNS and trace — the dot pin Data Matrix rebuilds itself as you type, ready to scan with GM Scan Pro (FA = 0, SA = 1).'
+    : 'Build a GM shipping label: scan or paste a label string, or enter the FA and SA data manually below. Switch to Dot Pin for an SA dot-peen code.';
+  if (mode === 'dotpin') renderDotpin();
+  else renderApp(label);
+}
 
 var rebuildTimer = null;
 
@@ -1114,26 +1903,69 @@ document.getElementById('pasteBox').addEventListener('input', function (event) {
     // The message line is owned here: success (or clearing the box)
     // wipes any previous error; only renderApp's draw failure adds one.
     document.getElementById('errLine').textContent = result.ok ? '' : result.message;
-    if (result.ok) fillEditFields(label);
+    if (result.ok) syncManualFromLabel();
     renderApp(label);
   }, CONFIG.inputDebounceMs);
 });
 
-EDIT_FIELDS.forEach(function (key) {
-  document.getElementById(editInputId(key)).addEventListener('input', function (event) {
-    applyEditField(key, event.target.value);
+// Manual FA/SA inputs: one delegated listener for every section.
+document.getElementById('manualAssemblies').addEventListener('input', function (event) {
+  var input = event.target;
+  if (!input.getAttribute || input.getAttribute('data-asm') === null) return;
+  applyManualInput(Number(input.getAttribute('data-asm')),
+                   input.getAttribute('data-field'), input.value);
+});
+document.getElementById('addSaBtn').addEventListener('click', addSaSection);
+
+var dotRebuildTimer = null;
+document.getElementById('dotPasteBox').addEventListener('input', function (event) {
+  clearTimeout(dotRebuildTimer);
+  var pastedText = event.target.value;
+  dotRebuildTimer = setTimeout(function () {
+    var result = applyDotPastedText(pastedText);
+    document.getElementById('dotErrLine').textContent = result.ok ? '' : result.message;
+    if (result.ok) fillDotFields();
+    renderDotpin();
+  }, CONFIG.inputDebounceMs);
+});
+
+CONFIG.fieldsInOrder.forEach(function (definition) {
+  var key = definition.key;
+  document.getElementById(dotInputId(key)).addEventListener('input', function (event) {
+    applyDotField(key, event.target.value);
   });
 });
 
+document.getElementById('tabLabel').addEventListener('click', function () { setMode('label'); });
+document.getElementById('tabDotpin').addEventListener('click', function () { setMode('dotpin'); });
 document.getElementById('scanBtn').addEventListener('click', function () { startScan(); });
+document.getElementById('dotScanBtn').addEventListener('click', function () { startScan(); });
 document.getElementById('stopScanBtn').addEventListener('click', function () { stopScan(); });
 document.getElementById('uploadBtn').addEventListener('click', function () { document.getElementById('photoInput').click(); });
+document.getElementById('dotUploadBtn').addEventListener('click', function () { document.getElementById('photoInput').click(); });
 document.getElementById('photoInput').addEventListener('change', function (event) { handlePhotoFile(event.target.files[0]); });
 document.getElementById('resetBtn').addEventListener('click', function () { resetLabel(); });
 document.getElementById('shareBtn').addEventListener('click', function () { shareLabel(label); });
 document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+document.getElementById('styleDots').addEventListener('click', function () { setDotStyle('dots'); });
+document.getElementById('styleMetal').addEventListener('click', function () { setDotStyle('metal'); });
+document.getElementById('styleSquare').addEventListener('click', function () { setDotStyle('square'); });
+document.getElementById('dotTraceNextBtn').addEventListener('click', nextDotTrace);
+document.getElementById('dotLoadSaBtn').addEventListener('click', loadSaFromLabel);
+document.getElementById('dotResetBtn').addEventListener('click', resetDotpin);
+document.getElementById('dotCopyBtn').addEventListener('click', copyDotPayload);
+document.getElementById('dotShareBtn').addEventListener('click', function () { shareDotPng(createDotCardPng(), 'card'); });
+document.getElementById('dotCodeOnlyBtn').addEventListener('click', function () { shareDotPng(createDotCodeOnlyPng(), 'code'); });
+document.getElementById('dotPrintBtn').addEventListener('click', function () { window.print(); });
 
-renderApp(label);   // first paint: the empty state (no default label)
+// First paint: label mode, manual forms at their starting state
+// (FA blank, SA 1 example — no label until FA is completed), and
+// Dot Pin ready with the SA example.
+buildManualSections();
+manualToLabel();
+fillDotFields();
+renderDotpin();
+setMode('label');
 </script>
 </body>
 </html>
